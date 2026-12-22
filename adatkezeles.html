@@ -37,7 +37,7 @@
   <div class="wrap">
     <p class="eyebrow">Jogi</p>
     <h1>Adatkezelési tájékoztató</h1>
-    <p class="updated">Hatályos: <span data-edit="jogi.datum">2026. december 21.</span></p>
+    <p class="updated">Hatályos: <span data-edit="jogi.datum">2026. december 22.</span></p>
 
 
     <h2>1. Az adatkezelő</h2>
@@ -100,7 +100,7 @@
 
     <h2 id="sutik">4. Sütik (cookie-k) és hasonló technológiák</h2>
     <p>A süti (cookie) és a böngésző helyi tárhelye (localStorage) olyan kis adatcsomag, amelyet egy weboldal
-    a böngésződben tárol. A weboldal <strong>nem használ nyomkövető, statisztikai (analitikai) vagy hirdetési sütiket</strong>.</p>
+    a böngésződben tárol. Statisztikai (analitikai) és hirdetési sütiket <strong>csak a hozzájárulásoddal</strong> használok (lásd 4.4 és 4.5 pont); hozzájárulás nélkül ilyen kód nem töltődik be.</p>
     <p>Az első látogatáskor az oldal alján megjelenő ablakban dönthetsz a hozzájárulást igénylő tartalmakról.
     Hozzájárulás nélkül is minden funkció elérhető. A döntésedet bármikor módosíthatod vagy visszavonhatod
     minden oldal láblécében a <button type="button" class="ck-open">Süti beállítások</button> linkre kattintva.
@@ -111,7 +111,7 @@
     (az elektronikus hírközlésről szóló 2003. évi C. törvény 155. § (4) bekezdése).</p>
     <table>
       <tr><th>Név</th><th>Típus</th><th>Cél</th><th>Időtartam</th></tr>
-      <tr><td>zd_consent</td><td>Helyi tárhely (localStorage)</td><td>A süti-döntéseid (Facebook, Google Naptár) és időpontjuk megjegyzése, a hozzájárulás igazolása (GDPR 7. cikk (1) bekezdés)</td><td>180 nap, utána újra megkérdezzük</td></tr>
+      <tr><td>zd_consent</td><td>Helyi tárhely (localStorage)</td><td>A süti-döntéseid (Facebook, Google Naptár, statisztika, hirdetésmérés) és időpontjuk megjegyzése, a hozzájárulás igazolása (GDPR 7. cikk (1) bekezdés)</td><td>180 nap, utána újra megkérdezzük</td></tr>
       <tr><td>nl-hud:public:v1</td><td>Helyi tárhely (localStorage), Netlify</td><td>Csak akkor jön létre, ha a jobb alsó sarokban megjelenő „Powered by Netlify” jelvényt elrejted: ezt jegyzi meg</td><td>A böngésző adatainak törléséig</td></tr>
     </table>
     <p>A tárhelyszolgáltató a biztonságos működés érdekében technikai adatokat (pl. IP-cím, a kérés időpontja)
@@ -150,6 +150,35 @@
     <p>Hozzájárulás nélkül is foglalhatsz: a „Megnyitás a Google Naptárban” hivatkozás új lapon, közvetlenül a Google oldalán
     nyitja meg a foglalót – ott a Google saját adatkezelési szabályai érvényesek –, vagy telefonon, üzenetben is egyeztethetünk
     időpontot. A Google adatkezeléséről: <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">policies.google.com/privacy</a>.</p>
+
+    <h3 id="statisztika">4.4 Statisztika: Google Analytics (csak hozzájárulással)</h3>
+    <p>Ha hozzájárulsz, a Google Analytics 4 segítségével mérem, hány látogató érkezik, mely oldalakat nézik meg, honnan érkeznek
+    (pl. keresőből vagy hirdetésből), és hányan küldenek üzenetet vagy nyitják meg a foglalót. Az adatokat összesítve, a weboldal
+    és a hirdetések fejlesztésére használom; a nevedet vagy az elérhetőségeidet nem küldöm el a Google-nek.</p>
+    <table>
+      <tr><th>Szolgáltató</th><td>Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Írország</td></tr>
+      <tr><th>Kezelt adatok</th><td>IP-cím, böngésző- és eszközadatok, a meglátogatott oldalak címe, az érkezés forrása, a látogatás során végzett műveletek (pl. kattintás a telefonszámra, űrlap elküldése – a tartalma nélkül), a Google sütijeiben tárolt véletlenszerű azonosító</td></tr>
+      <tr><th>Cél</th><td>Látogatottsági statisztika, a weboldal és a hirdetések hatékonyságának mérése</td></tr>
+      <tr><th>Jogalap</th><td>Hozzájárulás (GDPR 6. cikk (1) a) pont; Eht. 155. § (4) bekezdés)</td></tr>
+      <tr><th>Sütik</th><td>_ga, _ga_&lt;azonosító&gt; – legfeljebb 2 év</td></tr>
+      <tr><th>Megőrzés</th><td>A Google Analyticsben a részletes adatok 14 hónap után törlődnek</td></tr>
+      <tr><th>Adattovábbítás</th><td>A Google az adatokat az USA-ba is továbbíthatja, az EU–USA adatvédelmi keretrendszer alapján</td></tr>
+    </table>
+
+    <h3 id="hirdetes">4.5 Hirdetésmérés: Meta Pixel (csak hozzájárulással)</h3>
+    <p>Ha hozzájárulsz, a Meta Pixel segítségével mérem, hogy a Facebook- és Instagram-hirdetéseim után hányan keresnek meg vagy
+    foglalnak időpontot, és a Meta ennek alapján a weboldal látogatóinak később releváns hirdetést mutathat.</p>
+    <table>
+      <tr><th>Szolgáltató</th><td>Meta Platforms Ireland Ltd., 4 Grand Canal Square, Grand Canal Harbour, Dublin 2, Írország</td></tr>
+      <tr><th>Kezelt adatok</th><td>IP-cím, böngésző- és eszközadatok, a meglátogatott oldalak címe, a látogatás során végzett műveletek (pl. űrlap elküldése – a tartalma nélkül, kattintás a foglalóra), a Meta sütijeiben tárolt azonosítók. Ha be vagy jelentkezve a Facebookra vagy az Instagramra, a Meta a látogatást a fiókodhoz is kapcsolhatja.</td></tr>
+      <tr><th>Cél</th><td>A hirdetések eredményének mérése, a hirdetések célzása (újracélzás)</td></tr>
+      <tr><th>Jogalap</th><td>Hozzájárulás (GDPR 6. cikk (1) a) pont; Eht. 155. § (4) bekezdés)</td></tr>
+      <tr><th>Sütik</th><td>_fbp – 90 nap; hirdetésre kattintva _fbc – 90 nap; valamint a Meta saját sütijei</td></tr>
+      <tr><th>Adattovábbítás</th><td>A Meta az adatokat az USA-ba is továbbíthatja, az EU–USA adatvédelmi keretrendszer alapján</td></tr>
+    </table>
+    <p>Az adatok gyűjtéséért és a Meta részére történő továbbításáért a Metával közösen vagyok felelős; az ezt követő adatkezelésért
+    a Meta önállóan felel. A hozzájárulásodat bármikor visszavonhatod a lábléc <button type="button" class="ck-open">Süti beállítások</button> linkjével;
+    ilyenkor a mérőkód többé nem töltődik be, és az oldal a saját domainjén tárolt mérési sütiket törli.</p>
 
     <h2>5. Milyen jogaid vannak?</h2>
     <ul>
@@ -192,6 +221,6 @@
     </div>
   </div>
 </footer>
-<script src="/js/main.js?v=5" defer></script>
+<script src="/js/main.js?v=6" defer></script>
 </body>
 </html>
