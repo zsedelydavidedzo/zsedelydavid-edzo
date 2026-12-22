@@ -258,6 +258,15 @@
   // vélemények, booking = Google Naptár foglaló. A döntés megjegyzése feltétlenül
   // szükséges tárolás. 180 nap után újra megkérdezzük. A „booking” mező előtti
   // (csak a Facebookról szóló) döntések érvényesek maradnak, a naptárhoz nem adnak engedélyt.
+  //
+  // MÉRÉS: ide kell beírni az azonosítókat. Amíg üresek, semmilyen mérőkód nem töltődik be,
+  // és a süti-ablak sem kérdez rá a statisztikai / hirdetési sütikre.
+  //   ga4:       Google Analytics 4 mérési azonosító, pl. 'G-ABC123XYZ'
+  //   metaPixel: Meta (Facebook) Pixel azonosító, pl. '123456789012345'
+  var TRACK = { ga4: '', metaPixel: '' };
+  var HAS_STATS = /^G-[A-Z0-9]+$/.test(TRACK.ga4);
+  var HAS_ADS = /^[0-9]{6,20}$/.test(TRACK.metaPixel);
+
   var CK_KEY = 'zd_consent';
   var CK_VERSION = 1;
   var CK_MAX_AGE = 180 * 24 * 60 * 60 * 1000;
@@ -274,16 +283,27 @@
 
   function hasConsent(key) { return !!(consent && consent[key]); }
 
+  // A mérési hozzájárulás (stats, ads) újabb, mint a régi döntések: ha egy mérést bekapcsoltunk,
+  // de a mentett döntés még nem szólt róla, újra megkérdezzük (a régi választás előre ki van töltve).
+  function consentIncomplete() {
+    return !consent || (HAS_STATS && !('stats' in consent)) || (HAS_ADS && !('ads' in consent));
+  }
+
   function setConsent(choice) {
     var hadExternal = hasConsent('external');
+    var hadTracking = hasConsent('stats') || hasConsent('ads');
     consent = {
       v: CK_VERSION, date: new Date().toISOString(),
-      external: !!choice.external, booking: !!choice.booking
+      external: !!choice.external, booking: !!choice.booking,
+      stats: !!choice.stats, ads: !!choice.ads
     };
     try { localStorage.setItem(CK_KEY, JSON.stringify(consent)); } catch (e) {}
     hideBanner();
-    // a már betöltött Facebook-tartalmat csak újratöltéssel lehet eltávolítani
-    if (hadExternal && !consent.external && document.getElementById('fb-root')) {
+    // a már betöltött Facebook-tartalmat és mérőkódot csak újratöltéssel lehet eltávolítani
+    if ((hadExternal && !consent.external && document.getElementById('fb-root')) ||
+        (hadTracking && (!consent.stats || !consent.ads) && trackingLoaded())) {
+      if (!consent.stats) clearCookies(/^_ga/);
+      if (!consent.ads) clearCookies(/^_fb[pc]$/);
       window.location.reload();
       return;
     }
@@ -307,7 +327,10 @@
     ck.setAttribute('aria-describedby', 'ck-txt');
     ck.innerHTML =
       '<p class="ck-ttl" id="ck-ttl">Sütik és külső tartalom</p>' +
-      '<p class="ck-txt" id="ck-txt">Az oldal nem használ nyomkövető, statisztikai vagy hirdetési sütiket. ' +
+      '<p class="ck-txt" id="ck-txt">' +
+      (HAS_STATS || HAS_ADS
+        ? 'Statisztikai és hirdetési sütiket csak a hozzájárulásoddal használok: ezekből látom, hány látogató érkezik és melyik hirdetés hasznos. '
+        : 'Az oldal nem használ nyomkövető, statisztikai vagy hirdetési sütiket. ') +
       'A Vélemények résznél élő Facebook-tartalmat, az Időpontfoglalás oldalon a Google Naptár foglalóját jeleníthetjük meg; ' +
       'ezek a Meta, illetve a Google sütijeit használják — csak a hozzájárulásoddal töltjük be őket. ' +
       '<a href="/adatkezeles#sutik">Részletek</a></p>' +
@@ -323,6 +346,14 @@
           '<span>Az időpontfoglaló naptár beágyazása az Időpontfoglalás oldalon. Bekapcsolás esetén a Google Ireland Ltd. sütiket helyezhet el, ' +
           'és megkapja többek között az IP-címedet és a böngésződ adatait — akkor is, ha nincs Google-fiókod.</span></div>' +
           '<input type="checkbox" class="ck-switch" id="ck-bk"></label>' +
+        (HAS_STATS ? '<label class="ck-row" for="ck-st"><div><b>Statisztika — Google Analytics</b>' +
+          '<span>Névtelen látogatottsági adatok: mely oldalakat nézik, honnan érkeznek a látogatók. A Google Ireland Ltd. sütiket helyez el ' +
+          '(_ga, legfeljebb 2 évig), és megkapja többek között az IP-címedet és a böngésződ adatait.</span></div>' +
+          '<input type="checkbox" class="ck-switch" id="ck-st"></label>' : '') +
+        (HAS_ADS ? '<label class="ck-row" for="ck-ad"><div><b>Hirdetés — Meta Pixel</b>' +
+          '<span>A Facebook- és Instagram-hirdetések eredményének mérése, és hogy a látogatók később releváns hirdetést lássanak. A Meta Platforms Ireland Ltd. ' +
+          'sütiket helyez el (_fbp, 90 napig), és megkapja többek között az IP-címedet és a böngésződ adatait.</span></div>' +
+          '<input type="checkbox" class="ck-switch" id="ck-ad"></label>' : '') +
       '</div>' +
       '<div class="ck-btns">' +
         '<button type="button" class="ck-btn" data-ck="reject">Elutasítom</button>' +
@@ -333,15 +364,20 @@
 
     ck.querySelector('#ck-ext').checked = hasConsent('external');
     ck.querySelector('#ck-bk').checked = hasConsent('booking');
+    var st = ck.querySelector('#ck-st'), ad = ck.querySelector('#ck-ad');
+    if (st) st.checked = hasConsent('stats');
+    if (ad) ad.checked = hasConsent('ads');
     ck.addEventListener('click', function (e) {
       var b = e.target.closest('[data-ck]');
       if (!b) return;
       var a = b.getAttribute('data-ck');
-      if (a === 'accept') setConsent({ external: true, booking: true });
-      else if (a === 'reject') setConsent({ external: false, booking: false });
+      if (a === 'accept') setConsent({ external: true, booking: true, stats: HAS_STATS, ads: HAS_ADS });
+      else if (a === 'reject') setConsent({ external: false, booking: false, stats: false, ads: false });
       else if (a === 'save') setConsent({
         external: ck.querySelector('#ck-ext').checked,
-        booking: ck.querySelector('#ck-bk').checked
+        booking: ck.querySelector('#ck-bk').checked,
+        stats: !!(st && st.checked),
+        ads: !!(ad && ad.checked)
       });
       else if (a === 'prefs') togglePrefs();
     });
@@ -361,7 +397,7 @@
     t.textContent = open ? 'Beállítások bezárása' : 'Beállítások';
   }
 
-  if (!consent) showBanner(false);
+  if (consentIncomplete()) showBanner(false);
 
   document.addEventListener('click', function (e) {
     var o = e.target.closest('.ck-open');
@@ -534,5 +570,118 @@
       bkSync();
     }
   }
+
+
+  /* ------------------------------ 14. Mérés: GA4 + Meta Pixel (csak hozzájárulással) --- */
+  // Az azonosítók a 11. pont elején (TRACK). Hozzájárulás nélkül semmi nem töltődik be.
+  // Események (GA4 / Meta):
+  //   űrlap elküldve (köszönőoldal)      → generate_lead          / Lead
+  //   foglalóoldal megnyitva             → foglalas_megnyitas     / ViewContent
+  //   a beágyazott naptár használata      → foglalas_naptar        / Schedule (a foglalás szándéka; a naptáron belüli tényleges foglalást a Google nem jelzi vissza)
+  //   telefon, e-mail, Instagram, Messenger, Facebook kattintás → kapcsolat_kattintas / Contact
+  var gaOn = false, fbOn = false;
+  function trackingLoaded() { return gaOn || fbOn; }
+
+  function clearCookies(re) {
+    document.cookie.split(';').forEach(function (c) {
+      var n = c.split('=')[0].trim();
+      if (!re.test(n)) return;
+      var host = location.hostname, parts = host.split('.');
+      var domains = ['', host, '.' + host, '.' + parts.slice(-2).join('.')];
+      domains.forEach(function (d) {
+        document.cookie = n + '=; Max-Age=0; path=/' + (d ? '; domain=' + d : '');
+      });
+    });
+  }
+
+  function loadScript(src) {
+    var sc = document.createElement('script');
+    sc.async = true; sc.src = src;
+    document.head.appendChild(sc);
+  }
+
+  function startGa() {
+    if (gaOn || !HAS_STATS || !hasConsent('stats')) return;
+    gaOn = true;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag('consent', 'default', {
+      analytics_storage: 'granted',
+      ad_storage: hasConsent('ads') ? 'granted' : 'denied',
+      ad_user_data: hasConsent('ads') ? 'granted' : 'denied',
+      ad_personalization: hasConsent('ads') ? 'granted' : 'denied'
+    });
+    window.gtag('js', new Date());
+    window.gtag('config', TRACK.ga4);
+    loadScript('https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(TRACK.ga4));
+  }
+
+  function startFbq() {
+    if (fbOn || !HAS_ADS || !hasConsent('ads')) return;
+    fbOn = true;
+    var n = window.fbq = function () {
+      n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
+    };
+    if (!window._fbq) window._fbq = n;
+    n.push = n; n.loaded = true; n.version = '2.0'; n.queue = [];
+    loadScript('https://connect.facebook.net/en_US/fbevents.js');
+    window.fbq('init', TRACK.metaPixel);
+    window.fbq('track', 'PageView');
+  }
+
+  function track(ga, gaParams, fb, fbParams) {
+    if (gaOn && window.gtag) window.gtag('event', ga, gaParams || {});
+    if (fbOn && window.fbq) window.fbq('track', fb, fbParams || {});
+  }
+
+  var pageEventsSent = false;
+  function startTracking() {
+    startGa();
+    startFbq();
+    if (pageEventsSent || !trackingLoaded()) return;
+    pageEventsSent = true;
+    var path = location.pathname.replace(/\.html$/, '').replace(/\/$/, '');
+    // a köszönőoldalt csak valódi űrlapküldés után számoljuk (frissítés, közvetlen megnyitás nem)
+    if (path === '/koszonjuk') {
+      var sent = null;
+      try { sent = sessionStorage.getItem('zd_form_sent'); sessionStorage.removeItem('zd_form_sent'); } catch (e) {}
+      if (sent) track('generate_lead', { form_name: sent }, 'Lead', { content_name: sent });
+    }
+    if (path === '/foglalas') track('foglalas_megnyitas', {}, 'ViewContent', { content_name: 'foglalas' });
+  }
+
+  // űrlapküldés megjelölése a köszönőoldal számára (hozzájárulás nélkül is, ez csak a fülön belüli jelzés)
+  document.addEventListener('submit', function (e) {
+    var fm = e.target;
+    if (!fm || !fm.matches('form[data-netlify]')) return;
+    try { sessionStorage.setItem('zd_form_sent', fm.getAttribute('name') || 'urlap'); } catch (err) {}
+  }, true);
+
+  // kapcsolatfelvételi kattintások
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a || !trackingLoaded()) return;
+    var h = a.getAttribute('href'), m = null;
+    if (/^tel:/i.test(h)) m = 'telefon';
+    else if (/^mailto:/i.test(h)) m = 'email';
+    else if (/(m\.me|messenger\.com)/i.test(h)) m = 'messenger';
+    else if (/instagram\.com/i.test(h)) m = 'instagram';
+    else if (/facebook\.com/i.test(h)) m = 'facebook';
+    if (m) track('kapcsolat_kattintas', { method: m }, 'Contact', { content_name: m });
+  });
+
+  // a beágyazott foglalónaptár használata: a fókusz átkerül a naptár keretébe
+  var bkUsed = false;
+  window.addEventListener('blur', function () {
+    setTimeout(function () {
+      var f = document.activeElement;
+      if (bkUsed || !f || f.tagName !== 'IFRAME' || !/calendar\.google\.com/.test(f.src || '')) return;
+      bkUsed = true;
+      track('foglalas_naptar', {}, 'Schedule', {});
+    }, 0);
+  });
+
+  startTracking();
+  document.addEventListener('zd:consent', startTracking);
 
 })();

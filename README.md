@@ -358,3 +358,31 @@ Leírás a foglalóoldalra:
 
 Ha valami nem működik, a Netlify **Deploys** fülén látod a hibaüzenetet,
 az admin panel pedig konkrét hibaüzenetet ír ki mentéskor.
+
+---
+
+## 10. Mérés: Google Analytics 4 és Meta Pixel
+
+A mérőkód be van építve a `js/main.js`-be (14. pont), de **amíg nincs azonosító, semmi nem töltődik be**,
+és a süti-ablak sem kérdez rá. Bekapcsolás: a `js/main.js` 11. pontjában töltsd ki ezt a sort,
+és növeld a `main.js?v=` számot az összes HTML-ben:
+
+```js
+var TRACK = { ga4: 'G-XXXXXXXXXX', metaPixel: '123456789012345' };
+```
+
+Mindkettő csak a látogató hozzájárulásával indul (külön kapcsoló: „Statisztika” és „Hirdetés”).
+Visszavonáskor az oldal újratölt, és törli a `_ga*`, `_fbp`, `_fbc` sütiket.
+
+| Mi történik | GA4 esemény | Meta esemény |
+|---|---|---|
+| Űrlap elküldve (köszönőoldal, csak valódi küldés után) | `generate_lead` | `Lead` |
+| Foglalóoldal megnyitva | `foglalas_megnyitas` | `ViewContent` |
+| A beágyazott Google Naptár használata (kattintás bele) | `foglalas_naptar` | `Schedule` |
+| Telefon, e-mail, Instagram, Messenger, Facebook link | `kapcsolat_kattintas` (`method`) | `Contact` |
+
+A naptáron belüli tényleges foglalást a Google nem jelzi vissza az oldalnak, ezért a `foglalas_naptar`
+a foglalási szándékot méri. A valódi foglalások száma a Google Naptárban látszik.
+
+GA4-ben a `generate_lead`, `foglalas_naptar` és `kapcsolat_kattintas` eseményt jelöld **kulcseseménynek**,
+és ezeket importáld a Google Ads-be konverzióként.
