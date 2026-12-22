@@ -263,7 +263,7 @@
   // és a süti-ablak sem kérdez rá a statisztikai / hirdetési sütikre.
   //   ga4:       Google Analytics 4 mérési azonosító, pl. 'G-ABC123XYZ'
   //   metaPixel: Meta (Facebook) Pixel azonosító, pl. '123456789012345'
-  var TRACK = { ga4: '', metaPixel: '' };
+  var TRACK = { ga4: 'G-W3S3HBLFCW', metaPixel: '' };
   var HAS_STATS = /^G-[A-Z0-9]+$/.test(TRACK.ga4);
   var HAS_ADS = /^[0-9]{6,20}$/.test(TRACK.metaPixel);
 
@@ -328,8 +328,10 @@
     ck.innerHTML =
       '<p class="ck-ttl" id="ck-ttl">Sütik és külső tartalom</p>' +
       '<p class="ck-txt" id="ck-txt">' +
-      (HAS_STATS || HAS_ADS
-        ? 'Statisztikai és hirdetési sütiket csak a hozzájárulásoddal használok: ezekből látom, hány látogató érkezik és melyik hirdetés hasznos. '
+      (HAS_ADS
+        ? (HAS_STATS ? 'Statisztikai és hirdetési' : 'Hirdetési') + ' sütiket csak a hozzájárulásoddal használok: ezekből látom, hány látogató érkezik és melyik hirdetés hasznos. '
+        : HAS_STATS
+        ? 'Statisztikai sütiket csak a hozzájárulásoddal használok: ezekből látom, hány látogató érkezik és honnan. Hirdetési sütit az oldal nem használ. '
         : 'Az oldal nem használ nyomkövető, statisztikai vagy hirdetési sütiket. ') +
       'A Vélemények résznél élő Facebook-tartalmat, az Időpontfoglalás oldalon a Google Naptár foglalóját jeleníthetjük meg; ' +
       'ezek a Meta, illetve a Google sütijeit használják — csak a hozzájárulásoddal töltjük be őket. ' +
