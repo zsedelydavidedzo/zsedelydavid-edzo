@@ -474,10 +474,34 @@ label.ck-row{cursor:pointer}
 .ck-link:hover{color:#fff}
 .ck :focus-visible,.ck-open:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (max-width:560px){
-  .ck{bottom:10px;padding:14px}
-  .ck-btn{min-width:0}
-  .ck-link{width:100%;text-align:center;padding:6px}
+  .ck{bottom:10px;padding:10px 12px;border-radius:14px}
+  .ck-ttl{font-size:13px;margin-bottom:2px}
+  .ck-txt{font-size:12px;line-height:1.4}
+  .ck-btns{margin-top:8px;gap:6px;flex-wrap:nowrap}
+  .ck-btn{min-width:0;padding:11px 8px;font-size:13px}
+  .ck-link{padding:11px 4px;font-size:12px}
+  /* nyitott beállításoknál egy gombbal több van */
+  .ck-prefs:not([hidden]) + .ck-btns{flex-wrap:wrap}
+  /* a foglaló sáv fölé kerül, nem takarja ki a gombot */
+  body:has(.mcta) .ck{bottom:calc(74px + env(safe-area-inset-bottom));max-height:calc(100vh - 90px)}
+  /* foglalóoldal: a tartalom fölött, a folyásban áll, így nem takarja a naptár gombját */
+  body:has(.bk-frame) .ck{position:relative;left:auto;bottom:auto;transform:none;margin:10px auto;max-height:none;animation:none}
 }
+
+/* ------------------------------------- rögzített foglaló sáv (mobil) --- */
+.mcta{display:none}
+@media (max-width:560px){
+  .mcta{position:fixed;left:0;right:0;bottom:0;z-index:90;display:flex;gap:8px;
+    padding:8px 12px calc(8px + env(safe-area-inset-bottom));
+    background:rgba(11,12,14,.96);border-top:1px solid var(--line);
+    transition:transform .3s var(--ease), visibility .3s}
+  .mcta .btn{min-height:50px;padding:0 18px}
+  .mcta .btn-primary{flex:1}
+  .mcta.is-off{transform:translateY(100%);visibility:hidden}
+  body:has(.mcta) .footer{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+}
+@media (prefers-reduced-motion:reduce){.mcta{transition:none}}
+@media print{.mcta{display:none}}
 @media (prefers-reduced-motion:reduce){.ck{animation:none}}
 
 /* ---------------------------------------------------------- animációk --- */
@@ -712,3 +736,6 @@ label.ck-row{cursor:pointer}
   .bk-frame iframe{height:780px}
   .bk-alt .btn{width:100%}
 }
+
+/* keskeny telefonon a lépéskártyák hosszú szavai kitolták az oldalt oldalra */
+@media (max-width:430px){.steps{grid-template-columns:1fr}}
