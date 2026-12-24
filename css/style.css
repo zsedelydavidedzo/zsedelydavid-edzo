@@ -142,7 +142,10 @@ p{color:var(--muted);font-size:clamp(15.5px,1.15vw,17px)}
   right:-12%;top:-24%;pointer-events:none;animation:glow 9s ease-in-out infinite alternate}
 @keyframes glow{from{transform:translate3d(0,0,0) scale(1);opacity:.85}
                 to{transform:translate3d(-24px,26px,0) scale(1.08);opacity:1}}
-.hero h1{margin:20px 0 22px}
+/* A H1 a kis kulcsszavas felirat; a nagy szlogen csak megjelenésében címsor. */
+.hero h1{font-family:inherit;line-height:inherit}
+.hero-szlogen{margin:20px 0 22px;color:inherit;font-family:var(--display);font-weight:700;
+  font-size:clamp(46px, 6.4vw, 80px);text-transform:uppercase;letter-spacing:.005em;line-height:1.08}
 .hero .lead{max-width:520px}
 .hero-cta{display:flex;flex-wrap:wrap;gap:14px;margin:34px 0 28px}
 .ticks{display:flex;flex-wrap:wrap;gap:14px 26px}
