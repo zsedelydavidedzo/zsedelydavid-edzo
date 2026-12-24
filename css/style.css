@@ -739,3 +739,10 @@ label.ck-row{cursor:pointer}
 
 /* keskeny telefonon a lépéskártyák hosszú szavai kitolták az oldalt oldalra */
 @media (max-width:430px){.steps{grid-template-columns:1fr}}
+
+/* széles táblázatok mobilon: oldalra görgethetők, nem lógnak ki a képernyőről */
+@media (max-width:560px){
+  .page table,.tbl{display:block;overflow-x:auto}
+  .page table{font-size:13px}
+  .page th,.page td{padding:10px 8px}
+}
